@@ -1,0 +1,98 @@
+<div class="page-background">
+  
+  <header class="header-section">
+    <div>
+      <h2 class="main-title">Generator Dashboard</h2>
+      <p class="green-subtitle">Monitor real-time status of all generators.</p>
+    </div>
+    <input class="search-box" type="text" placeholder="Search by ID..." [(ngModel)]="searchText" />
+  </header>
+
+  <div class="three-column-grid">
+    <div class="simple-card">
+      <div class="kpi-label">Total Generators</div>
+      <div class="kpi-number">{{ totalGenerators }}</div>
+    </div>
+    
+    <div class="simple-card">
+      <div class="flex-row-between">
+        <span class="kpi-label">Total High Alerts</span>
+        <span class="status-pill orange-pill">Warning</span>
+      </div>
+      <div class="kpi-number">{{ highAlertCount }}</div>
+    </div>
+    
+    <div class="simple-card">
+      <div class="flex-row-between">
+        <span class="kpi-label">Total Low Alerts</span>
+        <span class="status-pill red-pill">Critical</span>
+      </div>
+      <div class="kpi-number">{{ lowAlertCount }}</div>
+    </div>
+  </div>
+
+  <div class="simple-card">
+    <div class="card-title">Generators Status</div>
+
+    <div class="table-wrapper">
+      <table>
+        
+        <thead>
+          <tr>
+            <th (click)="sortBy('generatorId')">Generator ID</th>
+            <th (click)="sortBy('generatorTotalCapacity')">Capacity</th>
+            <th (click)="sortBy('generatorHighLevelpoint')">High Alert</th>
+            <th (click)="sortBy('generatorLowLevelpoint')">Low Alert</th>
+            <th (click)="sortBy('status')">Status</th>
+          </tr>
+        </thead>
+        
+        <tbody>
+          @if (isLoading) {
+            <tr>
+              <td colspan="5" class="loading-text">Loading data from database...</td>
+            </tr>
+          } @else {
+            @for (g of filteredGenerators; track g.generatorId ?? $index) {
+              <tr>
+                <td><strong>Tank {{ g.generatorId }}</strong></td>
+                <td class="gray-text">{{ g.generatorTotalCapacity }} L</td>
+                
+                <td>
+                  <div class="progress-bar-background">
+                    <div class="progress-bar-fill" 
+                         [style.width]="getAlertBarWidth(g.generatorHighLevelpoint, g.generatorTotalCapacity)"
+                         [style.backgroundColor]="getAlertBarColor(g.generatorHighLevelpoint, g.generatorTotalCapacity)">
+                      {{ g.generatorHighLevelpoint }} L
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="progress-bar-background">
+                    <div class="progress-bar-fill" 
+                         [style.width]="getAlertBarWidth(g.generatorLowLevelpoint, g.generatorTotalCapacity)"
+                         [style.backgroundColor]="getAlertBarColor(g.generatorLowLevelpoint, g.generatorTotalCapacity)">
+                      {{ g.generatorLowLevelpoint }} L
+                    </div>
+                  </div>
+                </td>
+                
+                <td>
+                  @if (getGeneratorStatus(g) === 'Active') {
+                    <span class="status-pill green-pill">Active</span>
+                  } @else if (getGeneratorStatus(g) === 'Offline') {
+                    <span class="status-pill gray-pill">Offline</span>
+                  } @else {
+                    <span class="status-pill orange-pill">{{ getGeneratorStatus(g) }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+</div>
